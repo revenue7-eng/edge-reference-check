@@ -8,7 +8,7 @@ l1: not yet
 l2_identity: published
 l2_measurements: published
 l3: published
-last_checked: 2026-10-13
+last_checked: 2026-12-04
 ---
 
 # TactiQ OS
@@ -20,8 +20,9 @@ terms as any other, is described in the same words, and is not marked up for
 being ours. Two of the sections below record defects found while running this
 catalog's own procedure against our own release.
 
-Verdicts refer to release `v2.1.0-rc14` and were last re-established against it
-on 2026-10-13. The page was keyed to `v2.1.0-rc13` from 2026-09-28 until then, to
+Verdicts refer to release `v2.1.0-rc15` and were last re-established against it
+on 2026-12-04. The page was keyed to `v2.1.0-rc14` from 2026-10-13 until then, to
+`v2.1.0-rc13` from 2026-09-28, to
 `v2.1.0-rc11` from 2026-09-22, and to `v2.1.0-rc10` before that. What changed with `v2.1.0-rc11` was the Expected
 measurements column: the publisher now issues the boot measurements a
 device of this platform is expected to produce, together with the inputs and
@@ -46,7 +47,10 @@ location: https://github.com/revenue7-eng/tactiq-os/releases
 ```
 
 The redirect goes to `/releases`, not to a tag. Tags have to be read from the
-list instead, and the most recent is `v2.1.0-rc14`. This is a defect in how
+list instead; the most recent at the last pass is `v2.1.0-rc15`, read from the
+repository's tag list with `git ls-remote --tags`. On 2026-12-04 the request
+above could not be made from our network (the proxy answered 403), so the
+redirect was not re-observed against `v2.1.0-rc15`. This is a defect in how
 this system publishes, recorded here rather than quietly worked around.
 
 The publisher's README states that `latest` is not used while every release is
@@ -59,8 +63,8 @@ five tags.
 
 ## Integrity
 
-`published`, established 2026-09-13, re-established against `v2.1.0-rc14` on
-2026-10-13. The release carries `SHA256SUMS` covering twenty-eight artefacts,
+`published`, established 2026-09-13, re-established against `v2.1.0-rc15` on
+2026-12-04. The release carries `SHA256SUMS` covering twenty-eight artefacts,
 including the image, the kernel, the device tree, the SBOM, the CVE reports of
 the image and of the bootloader, an OTA bundle, a verity reference, a
 build-configuration snapshot, the coverage manifest, the boot measurement
@@ -68,23 +72,29 @@ reference with its inputs, the signed reference integrity manifest, and the L3
 evidence archive with its procedure and script.
 
 ```sh
-B=https://github.com/revenue7-eng/tactiq-os/releases/download/v2.1.0-rc14
+B=https://github.com/revenue7-eng/tactiq-os/releases/download/v2.1.0-rc15
 curl -sL $B/SHA256SUMS -o SHA256SUMS
 wc -l < SHA256SUMS
 sha256sum SHA256SUMS
 ```
 
-Our output, 2026-10-13:
+Our output, 2026-12-04:
 
 ```
 28
-1e73d8209e2c402506a4e4b2cbbd5946d918251478bddf4ae4dd46408044bb2e
+9aa8b57648846f564128388e4df06dd8d9ef4fac68eb5063e9b66a64ed8f1d01
 ```
 
 The checksum file does not list itself, its signature or its certificate, which
 is correct: those are verified by the signature, not by the list.
 
-Five artefacts are new against `v2.1.0-rc13`, which carried twenty-three.
+Against `v2.1.0-rc14` the list keeps twenty-eight entries. Four are renamed with
+the tag: `VERIFY-L3-rc15.md`, `check-layers-rc15.txt`,
+`coverage-rock5a.v2.1.0-rc15.yaml` and `l3-evidence-rc15.tar.gz`. And
+`verify-l3-rc14.sh` is replaced by `verify-l3.sh`, a script that takes the
+release tag as an option, described under L3 reference set below.
+
+`v2.1.0-rc14` had five artefacts new against `v2.1.0-rc13`, which carried twenty-three.
 `l3-evidence-rc14.tar.gz`, `VERIFY-L3-rc14.md` and `verify-l3-rc14.sh` are the
 device evidence and the procedure that checks it, described under L3 reference
 set below; in `v2.1.0-rc13` they were attached to the release outside the
@@ -111,8 +121,8 @@ What that file is not is covered under Expected measurements below.
 
 ## Signature
 
-`published`, established 2026-09-13, re-established against `v2.1.0-rc14` on
-2026-10-13. `SHA256SUMS` is signed with a keyless Sigstore certificate issued
+`published`, established 2026-09-13, re-established against `v2.1.0-rc15` on
+2026-12-04. `SHA256SUMS` is signed with a keyless Sigstore certificate issued
 to the release workflow, and the signature verifies with nothing but `openssl`.
 
 The certificate is served as PEM, as it has been since `v2.1.0-rc10`. The
@@ -120,7 +130,7 @@ signature asset is base64-encoded, so the two assets of the same signing event
 need different handling: the commands below decode one and not the other.
 
 ```sh
-B=https://github.com/revenue7-eng/tactiq-os/releases/download/v2.1.0-rc14
+B=https://github.com/revenue7-eng/tactiq-os/releases/download/v2.1.0-rc15
 curl -sL $B/SHA256SUMS -o SHA256SUMS
 curl -sL $B/SHA256SUMS.workflow.pem -o cert.pem
 curl -sL $B/SHA256SUMS.workflow.sig | base64 -d > sig.der
@@ -131,13 +141,13 @@ openssl x509 -in cert.pem -pubkey -noout > pub.pem
 openssl dgst -sha256 -verify pub.pem -signature sig.der SHA256SUMS
 ```
 
-Our output, 2026-10-13:
+Our output, 2026-12-04:
 
 ```
-URI:https://github.com/revenue7-eng/tactiq-os/.github/workflows/release-sign.yml@refs/tags/v2.1.0-rc14
+URI:https://github.com/revenue7-eng/tactiq-os/.github/workflows/release-sign.yml@refs/tags/v2.1.0-rc15
 issuer=O = sigstore.dev, CN = sigstore-intermediate
-notBefore=Oct 13 07:04:45 2026 GMT
-notAfter=Oct 13 07:14:45 2026 GMT
+notBefore=Nov 30 12:52:11 2026 GMT
+notAfter=Nov 30 13:02:11 2026 GMT
 Verified OK
 ```
 
@@ -150,46 +160,46 @@ The identity in the certificate is the release workflow at the tag, not a
 person. A reader checking this system should pin that identity: a signature
 made by any other workflow, or from a branch instead of a tag, is a different
 claim even though it verifies. The identity moves with the tag, so the URI
-above names `v2.1.0-rc14` and a check against another release will name that
+above names `v2.1.0-rc15` and a check against another release will name that
 release instead.
 
 ## SBOM
 
-`published`, established 2026-09-13, re-established against `v2.1.0-rc14` on
-2026-10-13. `sbom-rock5a.spdx.json` is released alongside the image and is
+`published`, established 2026-09-13, re-established against `v2.1.0-rc15` on
+2026-12-04. `sbom-rock5a.spdx.json` is released alongside the image and is
 covered by `SHA256SUMS`, so it is inside the signed set rather than sitting
 next to it.
 
 ```sh
-B=https://github.com/revenue7-eng/tactiq-os/releases/download/v2.1.0-rc14
+B=https://github.com/revenue7-eng/tactiq-os/releases/download/v2.1.0-rc15
 curl -sL $B/sbom-rock5a.spdx.json -o sbom.json
 sha256sum sbom.json
 grep sbom-rock5a.spdx.json SHA256SUMS
 ```
 
-Our output, 2026-10-13: the digest matches the line in `SHA256SUMS`.
+Our output, 2026-12-04: the digest matches the line in `SHA256SUMS`.
 
 ```
-53c965aafc49185a8f71a19f89eb321f3441f1d9946930e531ccf198cdf9839b  sbom.json
-53c965aafc49185a8f71a19f89eb321f3441f1d9946930e531ccf198cdf9839b  sbom-rock5a.spdx.json
+a60c99cc08806fb457e426494b649d5b265e210995455a29ab428835b044c526  sbom.json
+a60c99cc08806fb457e426494b649d5b265e210995455a29ab428835b044c526  sbom-rock5a.spdx.json
 ```
 
 ## Transparency log
 
-`published`, established 2026-09-13, re-established against `v2.1.0-rc14` on
-2026-10-13. The signing event is recorded in the public Rekor log and can be
+`published`, established 2026-09-13, re-established against `v2.1.0-rc15` on
+2026-12-04. The signing event is recorded in the public Rekor log and can be
 looked up from the digest alone, without the release page and without this
 project.
 
 ```sh
-H=$(curl -sL https://github.com/revenue7-eng/tactiq-os/releases/download/v2.1.0-rc14/SHA256SUMS | sha256sum | cut -d' ' -f1)
+H=$(curl -sL https://github.com/revenue7-eng/tactiq-os/releases/download/v2.1.0-rc15/SHA256SUMS | sha256sum | cut -d' ' -f1)
 curl -s -X POST -H 'Content-Type: application/json' -d "{\"hash\":\"sha256:$H\"}" https://rekor.sigstore.dev/api/v1/index/retrieve
 ```
 
-Our output, 2026-10-13: one entry, UUID
-`108e9186e8c5677a3a103d36919b6d5663694d12b085e359e1bb6d63026421d7229970b6e7472d7d`.
-Fetching that entry gives log index `3242289473`, integrated 2026-10-13
-07:04:46 UTC, over the same digest as above.
+Our output, 2026-12-04: one entry, UUID
+`108e9186e8c5677ad651adcdf98be21bf5fbe9a6fa7ccce671e74923403a7acb80752e6a2aec70c0`.
+Fetching that entry gives log index `4189093446`, integrated 2026-11-30
+12:52:12 UTC, over the same digest as above.
 
 The integration time falls at the start of the ten-minute certificate window,
 which is what ties the two together.
@@ -197,7 +207,7 @@ which is what ties the two together.
 ## Expected measurements
 
 `published`, established 2026-09-22 against `v2.1.0-rc11`, re-established
-against `v2.1.0-rc14` on 2026-10-13. The release carries
+against `v2.1.0-rc15` on 2026-12-04. The release carries
 `pcr-reference-rock5a.json`: the SHA-256 values a device of this platform is
 expected to report in TPM PCRs 0 to 9 after booting this release. PCRs 2, 3, 5
 and 7 hold only a separator, so the layers that record something are 0, 1, 4,
@@ -221,7 +231,7 @@ reference describes and are no longer inputs. The reference file says which
 boot path it models.
 
 ```sh
-B=https://github.com/revenue7-eng/tactiq-os/releases/download/v2.1.0-rc14
+B=https://github.com/revenue7-eng/tactiq-os/releases/download/v2.1.0-rc15
 for f in SHA256SUMS pcr-reference-rock5a.json mk-pcr-reference.py fitImage-rock5a \
          extlinux-rock5a.conf u-boot-rock5a.itb idbloader-rock5a.img \
          tactiq-boot-rock5a.env kernel-rock5a.bin rk3588s-rock-5a.dtb; do
@@ -235,7 +245,7 @@ python3 mk-pcr-reference.py --fit fitImage-rock5a \
 cmp recomputed.json pcr-reference-rock5a.json; echo cmp-exit=$?
 ```
 
-Our output, 2026-10-13: every downloaded file matches its line in
+Our output, 2026-12-04: every downloaded file matches its line in
 `SHA256SUMS`, and the recomputed reference is byte-identical to the published
 one.
 
@@ -254,32 +264,41 @@ root hash is a property of an artefact, recomputable by anyone holding the
 file. Expected measurements are a property of a device.
 
 Two limits a reader should carry, both stated by the publisher in
-`coverage-rock5a.v2.1.0-rc14.yaml` in the same release rather than found by us:
+`coverage-rock5a.v2.1.0-rc15.yaml` in the same release rather than found by us:
 the first-stage bootloader is the unmeasured root of the chain and the SoC
-fuses are not burned, so nothing authenticates that stage; and only the slot B
-values have been observed on hardware. Nineteen quotes from one board running
-this release, described under L3 reference set below, report a digest of PCR 0
-to 9 equal to the one recomputed from the signed reference for slot B. The slot
-A values remain computed only.
+fuses are not burned, so nothing authenticates that stage; and for this release
+only the slot A values have been observed on hardware. Forty-four quotes from
+two cold starts of one board running this release, described under L3 reference
+set below, report a digest of PCR 0 to 9 equal to the one recomputed from the
+signed reference for slot A. The slot B values remain computed only. With
+`v2.1.0-rc14` it was the other way round (slot B observed, slot A computed), so
+no release of this system has yet been observed in both slots.
 
-Source: <https://github.com/revenue7-eng/tactiq-os/releases/tag/v2.1.0-rc14>
+Source: <https://github.com/revenue7-eng/tactiq-os/releases/tag/v2.1.0-rc15>
 
 ## L3 reference set
 
 `published`, established 2026-09-28 against release `v2.1.0-rc13`,
-re-established against `v2.1.0-rc14` on 2026-10-13. The reference set is the
+re-established against `v2.1.0-rc15` on 2026-12-04. The reference set is the
 signed reference integrity manifest of the release (`rim-rock5a.json` with
 `rim-rock5a.json.p7s`), which verifies to the publisher's release root. The
-device half is `l3-evidence-rc14.tar.gz`: nineteen TPM quotes from one cold
-start of the release image on one board, the public part of the attestation key
+device half is `l3-evidence-rc15.tar.gz`: forty-four TPM quotes from two cold
+starts of the release image on one board, the public part of the attestation key
 that signed them, the endorsement key certificate of the board's TPM with
 copies of its Infineon issuers, and a registration record, signed by a separate
 leaf under the same root, that binds the attestation key to that endorsement
-key. The release carries `VERIFY-L3-rc14.md`, a procedure that uses OpenSSL,
-tpm2-tools and Python and no software of the publisher, and
-`verify-l3-rc14.sh`, which runs it.
+key. The registration record in the archive is
+`registration-TACTIQ-BENCH-001-rc14.json`, the same registration as in
+`v2.1.0-rc14`. The release carries `VERIFY-L3-rc15.md`, a procedure that uses
+OpenSSL, tpm2-tools and Python and no software of the publisher, and
+`verify-l3.sh`, which runs it.
 
-Three things changed against `v2.1.0-rc13`. The archive, the procedure and the
+One thing changed against `v2.1.0-rc14`. The script is no longer fixed to one
+release: the tag, the repository, the board and the roots are options. Its
+default tag is `v2.1.0-rc14`, so a reader checking this release must pass
+`--tag v2.1.0-rc15`; without it the script checks the earlier release.
+
+Three things had changed with `v2.1.0-rc14` against `v2.1.0-rc13`. The archive, the procedure and the
 script are now listed in `SHA256SUMS`, so they sit inside the Sigstore-signed
 set. The archive also carries its own list of files, signed by a further leaf
 under the release root whose only extended key usage is the evidence purpose,
@@ -288,34 +307,32 @@ registration record now carries the revocation lists of the endorsement key
 chain that were current when the publisher checked it; the procedure re-checks
 them instead of taking the record's word.
 
-We ran `verify-l3-rc14.sh` on 2026-10-13 in a clean directory, with the files
+We ran `verify-l3.sh` on 2026-12-04 in a clean directory, with the files
 downloaded from the release:
 
 ```sh
-B=https://github.com/revenue7-eng/tactiq-os/releases/download/v2.1.0-rc14
-curl -sL $B/verify-l3-rc14.sh -o verify-l3-rc14.sh
-grep ' verify-l3-rc14.sh$' SHA256SUMS; sha256sum verify-l3-rc14.sh
-bash verify-l3-rc14.sh
+B=https://github.com/revenue7-eng/tactiq-os/releases/download/v2.1.0-rc15
+curl -sL $B/SHA256SUMS -o SHA256SUMS
+curl -sL $B/verify-l3.sh -o verify-l3.sh
+grep ' verify-l3.sh$' SHA256SUMS; sha256sum verify-l3.sh
+bash verify-l3.sh --tag v2.1.0-rc15
 ```
 
-Our output, 2026-10-13: the script is the one listed in `SHA256SUMS`, and the
-run ends as below. All nineteen quotes verify under the attestation key named
-in the signed record, all nineteen match the slot B composite of the signed
+Our output, 2026-12-04: the script is the one listed in `SHA256SUMS`, and the
+run ends as below. All forty-four quotes verify under the attestation key named
+in the signed record, all forty-four match the slot A composite of the signed
 reference set, and a record with one byte changed is rejected. The TPM firmware
 version carried in every quote is 7.87.19691.2, which the procedure checks
-against a minimum of 7.87.
+against a minimum of 7.87. This time Infineon's CA certificates were downloaded
+from Infineon and their root fingerprint checked.
 
 ```
-e5a9c27c7e09f7d974efb2de11338ac38e735b48f8de55f30d76ecf326b8c19f  verify-l3-rc14.sh
-e5a9c27c7e09f7d974efb2de11338ac38e735b48f8de55f30d76ecf326b8c19f  verify-l3-rc14.sh
+e4c588b23b2da7e157f7e0a23566631d7dc0d98d8a5d8f03ef03037fad8f9a4e  verify-l3.sh
+e4c588b23b2da7e157f7e0a23566631d7dc0d98d8a5d8f03ef03037fad8f9a4e  verify-l3.sh
 ...
-PASS: 91   FAIL: 0   NOT ESTABLISHED: 12
+PASS: 170   FAIL: 0   NOT ESTABLISHED: 11
 NO CHECK FAILED. Read the NOT ESTABLISHED lines: they are not passes.
 ```
-
-Infineon's server could not be reached from our network during the run, so the
-copies of Infineon's CA certificates in the archive were used and pinned by
-fingerprint, which the script reports as not established.
 
 What this verdict does not cover, taken from the publisher's own procedure. The
 attestation key was registered by the publisher on its own bench, and a reader
@@ -324,7 +341,7 @@ reader's, so freshness is not shown, which this page does not adjudicate in any
 case. A revocation after the registration is not covered. A TPM reset is not by
 itself evidence of a reboot. The device log shows the envelopes in it, not that
 none are missing. The evidence covers one board. The coverage manifest of
-`v2.1.0-rc14` lists the corresponding row as `partial`, for these reasons.
+`v2.1.0-rc15` lists the corresponding row as `partial`, for these reasons.
 
 The in-browser check on this site follows the publisher's crate at commit
 `8893034` and reads the reference set and envelopes of `v2.1.0-rc14` unchanged.
@@ -333,9 +350,10 @@ It was run on 2026-10-13 against the first quote of the archive,
 `dc7051b201f970dbf438f9561975bb8801eb394170294417b05c4449e1283438`, and the
 attestation key name it reports equals `ak_name` in the signed record. The other
 eighteen quotes were not run through the page. The page does not verify the
-registration record itself; the procedure above does.
+registration record itself; the procedure above does. The in-browser check was
+not run against `v2.1.0-rc15`.
 
-Source: <https://github.com/revenue7-eng/tactiq-os/releases/tag/v2.1.0-rc14>
+Source: <https://github.com/revenue7-eng/tactiq-os/releases/tag/v2.1.0-rc15>
 
 ## Release root
 
@@ -364,16 +382,16 @@ in an update dated 2026-09-29, and an independent verifier prints the value it o
 
 The root and the manifest that names it, directly:
 
-- <https://github.com/revenue7-eng/tactiq-os/releases/download/v2.1.0-rc14/release-root-r2.pem>
-- <https://github.com/revenue7-eng/tactiq-os/releases/download/v2.1.0-rc14/rim-rock5a.json>
+- <https://github.com/revenue7-eng/tactiq-os/releases/download/v2.1.0-rc15/release-root-r2.pem>
+- <https://github.com/revenue7-eng/tactiq-os/releases/download/v2.1.0-rc15/rim-rock5a.json>
 
 ```sh
-B=https://github.com/revenue7-eng/tactiq-os/releases/download/v2.1.0-rc14
+B=https://github.com/revenue7-eng/tactiq-os/releases/download/v2.1.0-rc15
 curl -sL $B/release-root-r2.pem -o root.pem
 openssl x509 -in root.pem -noout -fingerprint -sha256
 ```
 
-Our output, 2026-10-13:
+Our output, 2026-12-04:
 
 ```
 sha256 Fingerprint=8E:10:04:1E:BB:FC:CB:A0:36:62:1B:2E:45:36:87:D2:9A:50:D7:15:65:F2:99:CB:41:28:B4:CE:B9:65:FF:E8
@@ -404,3 +422,6 @@ six that no publisher in this catalog has closed.
 | 2026-10-13 | L3 reference set, against `v2.1.0-rc14` | `published`, verdict unchanged. `verify-l3-rc14.sh` run from the release files: 91 checks passed, none failed, 12 not established. Nineteen quotes, all matching slot B. The evidence is now inside `SHA256SUMS` and its own list is signed under the release root. Infineon's server was unreachable from our network, so the archive copies of its CA certificates were used, pinned by fingerprint |
 | 2026-10-13 | In-browser L3 check, against `v2.1.0-rc14` | First quote of the archive accepted under the pinned release root; the reported attestation key name equals `ak_name` in the signed record. The other quotes were not run through the page |
 | 2026-10-13 | Release root | Fingerprint re-read from the `v2.1.0-rc14` release assets, unchanged |
+| 2026-12-04 | Integrity, signature, SBOM, transparency log, expected measurements, re-run against `v2.1.0-rc15`, and the page re-keyed to that tag | All five `published`, verdicts unchanged. Twenty-eight artefacts, as in `v2.1.0-rc14`: four renamed with the tag, and `verify-l3-rc14.sh` replaced by the tag-independent `verify-l3.sh`. The reference recomputed from the downloaded inputs is byte-identical to the published one. The `latest` redirect could not be requested from our network and was not re-observed |
+| 2026-12-04 | L3 reference set, against `v2.1.0-rc15` | `published`, verdict unchanged. `verify-l3.sh --tag v2.1.0-rc15` run from the release files: 170 checks passed, none failed, 11 not established. Forty-four quotes from two cold starts, all matching slot A; with `v2.1.0-rc14` the observed slot was B. A tampered record was rejected. Infineon's CA certificates were downloaded from Infineon this time. The script's default tag is `v2.1.0-rc14`, so the tag has to be given |
+| 2026-12-04 | Release root | Fingerprint re-read from the `v2.1.0-rc15` release assets, unchanged. The in-browser L3 check was not run against this release |
