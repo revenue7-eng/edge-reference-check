@@ -267,3 +267,12 @@ came out. Two rules hold it together:
 
 A section that was not re-examined in a pass keeps its own older date and says
 so. Re-checking one section does not refresh the others.
+
+A row also ages when the publisher tags a newer release and nobody re-checks
+it. A scheduled job (`.github/workflows/staleness.yml`, running
+`scripts/staleness.py`) compares the revision in the last history row of each
+listed page with the publisher's tags, read with `git ls-remote`, and keeps one
+open issue listing the rows that are behind. It never edits a page and never
+writes a verdict. It covers publishers whose releases are git tags (TactiQ OS,
+Kairos, Talos Linux); rows tied to streams, series or artifact directories are
+not covered yet.

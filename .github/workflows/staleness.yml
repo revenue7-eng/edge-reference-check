@@ -1,0 +1,47 @@
+name: staleness
+
+# Lists catalog rows whose publisher has tagged a release newer than the
+# revision of the row's last check, and keeps one open issue with that list.
+# It never edits a page and never writes a verdict.
+
+on:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  staleness:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare each listed row with the publisher's tags
+        id: run
+        run: |
+          set +e
+          python3 -I scripts/staleness.py | tee staleness.txt
+          echo "code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+      - name: Keep one issue with the rows that are behind
+        if: steps.run.outputs.code != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TITLE="Rows not re-checked against the newest release"
+          {
+            echo "Output of \`scripts/staleness.py\` at commit ${GITHUB_SHA::7}, run ${GITHUB_RUN_ID}:"
+            echo
+            echo '```'
+            cat staleness.txt
+            echo '```'
+            echo
+            echo "A newer tag does not change any verdict. It means the row has not been re-checked against it."
+          } > body.md
+          N=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number')
+          if [ -n "$N" ]; then
+            gh issue comment "$N" --body-file body.md
+          else
+            gh issue create --title "$TITLE" --body-file body.md
+          fi
