@@ -34,7 +34,7 @@ covering the bare-metal artefacts, and `sha512sum.txt` alongside it.
 curl -sL https://github.com/siderolabs/talos/releases/download/v1.14.0/sha256sum.txt | head -5
 ```
 
-Our output, 2026-09-13 (26 lines in total):
+Our output against `v1.14.0`, observed 2026-09-13 (26 lines in total):
 
 ```
 2e2658e6cfb1eb5c642b3753062040dbec168dad2728ea9665c90fed0655cca6  initramfs-amd64.xz
@@ -59,7 +59,7 @@ curl -sL https://github.com/siderolabs/talos/releases/download/v1.14.0/sha256sum
   | python3 -c 'import sys,json,base64; b=json.load(sys.stdin); print(base64.b64decode(b["messageSignature"]["messageDigest"]["digest"]).hex())'
 ```
 
-Our output, 2026-09-13: both lines print the same digest.
+Our output against `v1.14.0`, observed 2026-09-13: both lines print the same digest.
 
 ```
 f5c15586d42c8eb6e2636142be161241debdbab4bb072a60e07dd942ef1d957b
@@ -90,7 +90,7 @@ curl -sL https://github.com/siderolabs/talos/releases/expanded_assets/v1.14.0 \
   | grep -oE 'releases/download/v1\.14\.0/[^"]+' | sed 's|.*/||' | sort -u | grep spdx
 ```
 
-Our output, 2026-09-13:
+Our output against `v1.14.0`, observed 2026-09-13:
 
 ```
 talos-amd64.spdx.json
@@ -115,7 +115,7 @@ curl -sL https://github.com/siderolabs/talos/releases/download/v1.14.0/sha256sum
   | python3 -c 'import sys,json; e=json.load(sys.stdin)["verificationMaterial"]["tlogEntries"][0]; print(e["logIndex"], e["kindVersion"])'
 ```
 
-Our output, 2026-09-13:
+Our output against `v1.14.0`, observed 2026-09-13:
 
 ```
 2696516074 {'kind': 'hashedrekord', 'version': '0.0.1'}
@@ -143,7 +143,7 @@ Source: <https://docs.siderolabs.com/talos/v1.12/platform-specific-installations
 
 ## Check history
 
-| Date | What was checked | Result |
-| --- | --- | --- |
-| 2026-09-11 | Integrity, signature, SBOM, expected measurements | First pass. Signature recorded as `not found`: `.sig`, `.asc` and `.pem` are absent |
-| 2026-09-13 | Integrity, signature, SBOM, transparency log, against `v1.14.0` | Integrity confirmed. SBOM confirmed and found to be signed by its own bundle. Signature corrected to `published`: the signature is a Sigstore bundle, `sha256sum.txt.bundle`, not a `.sig` file. Transparency log moved from `not examined` to `published` on the Rekor entry inside that bundle |
+| Revision | Observed | What was checked | Result |
+| --- | --- | --- | --- |
+| not recorded | 2026-09-11 | Integrity, signature, SBOM, expected measurements | First pass. Signature recorded as `not found`: `.sig`, `.asc` and `.pem` are absent |
+| `v1.14.0` | 2026-09-13 | Integrity, signature, SBOM, transparency log, against `v1.14.0` | Integrity confirmed. SBOM confirmed and found to be signed by its own bundle. Signature corrected to `published`: the signature is a Sigstore bundle, `sha256sum.txt.bundle`, not a `.sig` file. Transparency log moved from `not examined` to `published` on the Rekor entry inside that bundle |

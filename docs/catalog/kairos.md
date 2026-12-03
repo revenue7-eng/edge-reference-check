@@ -46,7 +46,7 @@ curl -sL https://github.com/kairos-io/kairos/releases/expanded_assets/v4.3.0 \
   | grep -E 'amd64|arm64' | head -n 40
 ```
 
-Our output, 2026-10-25, first six of 40 lines:
+Our output against `v4.3.0`, observed 2026-10-25, first six of 40 lines:
 
 ```
 kairos-hadron-v0.5.1-core-amd64-generic-v4.3.0.iso
@@ -65,7 +65,7 @@ full in the listing below.
 curl -sL https://github.com/kairos-io/kairos/releases/download/v4.3.0/kairos-hadron-v0.5.1-core-amd64-generic-v4.3.0.iso.sha256
 ```
 
-Our output, 2026-10-25:
+Our output against `v4.3.0`, observed 2026-10-25:
 
 ```
 2d126227e6297682231984bfa0ee8d5084a621967f3c5afe8edeea77fcc46c3f  artifacts/kairos-hadron-v0.5.1-core-amd64-generic-v4.3.0.iso
@@ -86,7 +86,7 @@ curl -sL https://github.com/kairos-io/kairos/releases/expanded_assets/v4.3.0 \
   | grep -oE 'releases/download/v4\.3\.0/[^"]+' | sed 's|.*/||' | sort -u | grep -vE '\.iso'
 ```
 
-Our output, 2026-10-25:
+Our output against `v4.3.0`, observed 2026-10-25:
 
 ```
 57
@@ -124,7 +124,7 @@ appears anywhere in the release.
 curl -sL https://github.com/kairos-io/kairos/releases/download/v4.3.0/checksums.txt | head -n 5
 ```
 
-Our output, 2026-10-25:
+Our output against `v4.3.0`, observed 2026-10-25:
 
 ```
 0d7980da51876591694f809a8879f4ce3e6e46251fd0db842aaabf04c4ec95a3  kairos-installer-v4.3.0-linux-arm64.tar.gz
@@ -146,7 +146,7 @@ curl -sL https://github.com/kairos-io/kairos/releases/download/v4.3.0/kairos-had
   | python3 -c 'import sys,json,base64; b=json.load(sys.stdin); print(b.get("mediaType")); print(base64.b64decode(b["messageSignature"]["messageDigest"]["digest"]).hex())'
 ```
 
-Our output, 2026-10-25: the first command and the second line of the second
+Our output against `v4.3.0`, observed 2026-10-25: the first command and the second line of the second
 print the same digest.
 
 ```
@@ -163,7 +163,7 @@ curl -sL https://github.com/kairos-io/kairos/releases/download/v4.3.0/kairos-had
   | openssl x509 -inform DER -noout -ext subjectAltName
 ```
 
-Our output, 2026-10-25:
+Our output against `v4.3.0`, observed 2026-10-25:
 
 ```
 X509v3 Subject Alternative Name: critical
@@ -185,7 +185,7 @@ cosign verify-blob --new-bundle-format \
   kairos-hadron-v0.5.1-core-amd64-generic-v4.3.0.iso.sha256
 ```
 
-Our output, 2026-10-25:
+Our output against `v4.3.0`, observed 2026-10-25:
 
 ```
 Verified OK
@@ -208,7 +208,7 @@ cosign verify-blob --new-bundle-format \
   kairos-hadron-v0.5.1-core-amd64-generic-v4.3.0.iso.sha256
 ```
 
-Our output, 2026-10-25:
+Our output against `v4.3.0`, observed 2026-10-25:
 
 ```
 Error: failed to verify certificate identity: no matching CertificateIdentity found, last error: expected SAN value "https://github.com/kairos-io/kairos/.github/workflows/reusable-release.yaml@refs/tags/v4.3.0", got "https://github.com/kairos-io/kairos/.github/workflows/reusable-factory.yaml@refs/tags/v4.3.0"
@@ -237,13 +237,13 @@ curl -sL https://github.com/kairos-io/kairos/releases/expanded_assets/v4.1.2 \
   | grep -oE 'releases/download/v4\.1\.2/[^"]+' | sed 's|.*/||' | sort -u | grep -E 'spdx|sbom'
 ```
 
-Our output, 2026-10-25: empty.
+Our output against `v4.1.2`, observed 2026-10-25: empty.
 
 ```sh
 curl -sIo /dev/null -w '%{http_code}\n' -L https://github.com/kairos-io/kairos/releases/download/v4.1.2/kairos-hadron-v0.4.0-core-amd64-generic-v4.1.2-sbom.spdx.json
 ```
 
-Our output, 2026-10-25:
+Our output against `v4.1.2`, observed 2026-10-25:
 
 ```
 404
@@ -265,7 +265,7 @@ curl -sL https://github.com/kairos-io/kairos/releases/download/v4.3.0/kairos-had
   | python3 -c 'import sys,json; e=json.load(sys.stdin)["verificationMaterial"]["tlogEntries"][0]; print(e["logIndex"], e["kindVersion"])'
 ```
 
-Our output, 2026-10-25:
+Our output against `v4.3.0`, observed 2026-10-25:
 
 ```
 2755351328 {'kind': 'hashedrekord', 'version': '0.0.1'}
@@ -309,6 +309,6 @@ Source: <https://github.com/kairos-io/tpm-helpers/pull/7>, read 2026-10-25.
 
 ## Check history
 
-| Date | What was checked | Result |
-| --- | --- | --- |
-| 2026-10-25 | Integrity, signature, SBOM, transparency log, expected measurements, L3, against `v4.3.0` | First pass. Integrity and signature published per artefact; the publisher's verification instructions name a format and a workflow identity that `v4.3.0` does not use. SBOM not found as a release asset in `v4.3.0` or in `v4.1.2`, the release the documentation cites. Expected measurements and L3: operator-produced by construction |
+| Revision | Observed | What was checked | Result |
+| --- | --- | --- | --- |
+| `v4.3.0` | 2026-10-25 | Integrity, signature, SBOM, transparency log, expected measurements, L3, against `v4.3.0` | First pass. Integrity and signature published per artefact; the publisher's verification instructions name a format and a workflow identity that `v4.3.0` does not use. SBOM not found as a release asset in `v4.3.0` or in `v4.1.2`, the release the documentation cites. Expected measurements and L3: operator-produced by construction |

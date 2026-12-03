@@ -9,7 +9,7 @@ has_children: true
 
 What each publisher issues for its own releases, and at what level. One page per
 operating system. Every claim on those pages carries a source URL, the command
-that reproduces it, the output we got, and the date it was established. Every
+that reproduces it, the output we got, the revision it concerns, and the date it was observed. Every
 page ends with the history of its checks.
 
 A claim that says "not found" names where we looked; a claim that says "not
@@ -115,17 +115,18 @@ every `not found` on the other pages says where we looked.
 
 | Verdict | Means |
 | --- | --- |
-| `published` | Found at a stable URL of the publisher, on the date recorded with the verdict. |
-| `not found` | Looked at named URLs on that date, did not find it. |
+| `published` | Found at a stable URL of the publisher, for the revision named with the verdict. |
+| `not found` | Looked at named URLs for that revision, did not find it. |
 | `not examined` | Nobody has looked yet. Not a statement about the publisher. |
 | `none to publish` | The mechanism leaves the publisher nothing to issue. This is a classification made by this project; the observation it rests on is in the section. |
 | `not yet` | This project's own system, work not done. |
 
-A verdict is true as of its date and not after it. Publishers change what they
-release, so a verdict without a date is a claim this project cannot support.
+A verdict is true for the revision it names. Publishers change what they
+release, so a verdict that does not name its revision is a claim this project
+cannot support. The date records when the outside world was observed.
 
 ## Adding a system
 
-Open an issue with the URLs you checked and the date you checked them. Systems
+Open an issue with the URLs you checked, the revision they served, and the date you checked them. Systems
 are added one at a time, each with its own commit, so that the history of every
 claim is one `git log -p` away.

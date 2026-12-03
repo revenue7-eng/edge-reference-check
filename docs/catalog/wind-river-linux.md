@@ -38,7 +38,7 @@ curl -sL https://labs.windriver.com/downloads/wrlinux.html \
   | grep -ociE 'sha256|checksum|signature'
 ```
 
-Our output, 2026-09-13: zero artefacts, zero mentions of a checksum or a
+Our output, from a live source with no revision, observed 2026-09-13: zero artefacts, zero mentions of a checksum or a
 signature.
 
 The page it forwards to resolves to a product page of about 130 kB with no
@@ -101,6 +101,6 @@ would be worse than an empty row.
 
 ## Check history
 
-| Date | What was checked | Result |
-| --- | --- | --- |
-| 2026-09-13 | The public binaries page, the product download URL it forwards to, and all 197 non-fork repositories of the publisher's two public organisations | First pass. No public artefact, no published digest, no signature; the documented binaries page no longer serves binaries; the only public binaries are four tool repositories, one of which ships digests without a signature |
+| Revision | Observed | What was checked | Result |
+| --- | --- | --- | --- |
+| live pages, no revision | 2026-09-13 | The public binaries page, the product download URL it forwards to, and all 197 non-fork repositories of the publisher's two public organisations | First pass. No public artefact, no published digest, no signature; the documented binaries page no longer serves binaries; the only public binaries are four tool repositories, one of which ships digests without a signature |

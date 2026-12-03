@@ -40,7 +40,7 @@ list and a reader following it gets nothing.
 curl -sI https://github.com/revenue7-eng/tactiq-os/releases/latest | grep -i ^location
 ```
 
-Our output, 2026-10-13:
+Our output, from a live source with no revision, observed 2026-10-13:
 
 ```
 location: https://github.com/revenue7-eng/tactiq-os/releases
@@ -78,7 +78,7 @@ wc -l < SHA256SUMS
 sha256sum SHA256SUMS
 ```
 
-Our output, 2026-12-04:
+Our output against `v2.1.0-rc15`, observed 2026-12-04:
 
 ```
 28
@@ -141,7 +141,7 @@ openssl x509 -in cert.pem -pubkey -noout > pub.pem
 openssl dgst -sha256 -verify pub.pem -signature sig.der SHA256SUMS
 ```
 
-Our output, 2026-12-04:
+Our output against `v2.1.0-rc15`, observed 2026-12-04:
 
 ```
 URI:https://github.com/revenue7-eng/tactiq-os/.github/workflows/release-sign.yml@refs/tags/v2.1.0-rc15
@@ -177,7 +177,7 @@ sha256sum sbom.json
 grep sbom-rock5a.spdx.json SHA256SUMS
 ```
 
-Our output, 2026-12-04: the digest matches the line in `SHA256SUMS`.
+Our output against `v2.1.0-rc15`, observed 2026-12-04: the digest matches the line in `SHA256SUMS`.
 
 ```
 a60c99cc08806fb457e426494b649d5b265e210995455a29ab428835b044c526  sbom.json
@@ -196,7 +196,7 @@ H=$(curl -sL https://github.com/revenue7-eng/tactiq-os/releases/download/v2.1.0-
 curl -s -X POST -H 'Content-Type: application/json' -d "{\"hash\":\"sha256:$H\"}" https://rekor.sigstore.dev/api/v1/index/retrieve
 ```
 
-Our output, 2026-12-04: one entry, UUID
+Our output against `v2.1.0-rc15`, observed 2026-12-04: one entry, UUID
 `108e9186e8c5677ad651adcdf98be21bf5fbe9a6fa7ccce671e74923403a7acb80752e6a2aec70c0`.
 Fetching that entry gives log index `4189093446`, integrated 2026-11-30
 12:52:12 UTC, over the same digest as above.
@@ -245,7 +245,7 @@ python3 mk-pcr-reference.py --fit fitImage-rock5a \
 cmp recomputed.json pcr-reference-rock5a.json; echo cmp-exit=$?
 ```
 
-Our output, 2026-12-04: every downloaded file matches its line in
+Our output against `v2.1.0-rc15`, observed 2026-12-04: every downloaded file matches its line in
 `SHA256SUMS`, and the recomputed reference is byte-identical to the published
 one.
 
@@ -318,7 +318,7 @@ grep ' verify-l3.sh$' SHA256SUMS; sha256sum verify-l3.sh
 bash verify-l3.sh --tag v2.1.0-rc15
 ```
 
-Our output, 2026-12-04: the script is the one listed in `SHA256SUMS`, and the
+Our output against `v2.1.0-rc15`, observed 2026-12-04: the script is the one listed in `SHA256SUMS`, and the
 run ends as below. All forty-four quotes verify under the attestation key named
 in the signed record, all forty-four match the slot A composite of the signed
 reference set, and a record with one byte changed is rejected. The TPM firmware
@@ -391,7 +391,7 @@ curl -sL $B/release-root-r2.pem -o root.pem
 openssl x509 -in root.pem -noout -fingerprint -sha256
 ```
 
-Our output, 2026-12-04:
+Our output against `v2.1.0-rc15`, observed 2026-12-04:
 
 ```
 sha256 Fingerprint=8E:10:04:1E:BB:FC:CB:A0:36:62:1B:2E:45:36:87:D2:9A:50:D7:15:65:F2:99:CB:41:28:B4:CE:B9:65:FF:E8
@@ -404,24 +404,24 @@ six that no publisher in this catalog has closed.
 
 ## Check history
 
-| Date | What was checked | Result |
-| --- | --- | --- |
-| 2026-09-11 | Expected measurements | `not yet`, boot chain not closed on this platform |
-| 2026-09-13 | Integrity, signature, SBOM, transparency log, against `v2.1.0-rc7` | All four `published`. Two defects recorded: no release is marked latest, and the certificate is published base64-encoded rather than as PEM |
-| 2026-09-14 | Both defects, in the publisher's tree | Both addressed in source. The certificate is normalised to PEM from the next tag onwards; the empty `latest` is declared in the publisher's README instead of being undocumented |
-| 2026-09-14 | Integrity, signature, SBOM, transparency log, re-run against `v2.1.0-rc10`, and the page re-keyed to that tag | All four `published`, verdicts unchanged. The certificate defect is confirmed gone: the asset is served as PEM and the decode step is dropped from the commands. The signature asset is still base64, so the two now need different handling and the commands say so. `latest` still redirects to the release list, observed against a second tag. Thirteen artefacts against eleven in `v2.1.0-rc7`, the new ones being an OTA bundle and a verity reference |
-| 2026-09-14 | Expected measurements, against the release only | `not yet` holds. The publisher now issues a verity root hash for the artefact, which is not a boot measurement for the platform. The hardware state behind the 2026-09-11 verdict was not re-examined |
-| 2026-09-22 | Integrity, signature, SBOM, transparency log, re-run against `v2.1.0-rc11`, and the page re-keyed to that tag | All four `published`, verdicts unchanged. Twenty artefacts against thirteen in `v2.1.0-rc10`. `latest` still redirects to the release list, observed against a third tag |
-| 2026-09-22 | Expected measurements, against the release only | `published`. The release carries `pcr-reference-rock5a.json` with the five inputs and the program that derive it; recomputed from the downloaded files, byte-identical to the published reference |
-| 2026-09-22 | L3 reference set | `not yet`. The reference set is published and signed, but no device produces a signed attestation envelope to check against it |
-| 2026-09-28 | Integrity, signature, SBOM, transparency log, expected measurements, re-run against `v2.1.0-rc13`, and the page re-keyed to that tag | All five `published`, verdicts unchanged. Twenty-three artefacts against twenty in `v2.1.0-rc11`, the new ones being the signed reference integrity manifest with its signature and a release identification file. The reference recomputed from the downloaded inputs is byte-identical to the published one. `latest` still redirects to the release list, observed against a fourth tag |
-| 2026-09-28 | L3 reference set, against `v2.1.0-rc13` | `published`. The publisher's procedure `VERIFY-L3-rc13.md` run in a clean directory from the release assets and `l3-evidence-rc13.tar.gz`: every check passed, a tampered record was rejected. Infineon's server was unreachable from our network, so the archive copies of its CA certificates were used, pinned by fingerprint. The in-browser check was not run |
-| 2026-09-28 | In-browser L3 check, against `v2.1.0-rc13` | The check was rebuilt against the publisher's crate at `8893034` and now reads envelope v2 (quote, attestation key public area); envelope v1 is refused. Both quotes in `l3-evidence-rc13.tar.gz` accepted under the pinned release root; the reported attestation key name equals `ak_name` in the signed record. Verdict unchanged |
-| 2026-09-29 | Release root | Not listed in `SHA256SUMS`; bound inside the signed set through `rim-rock5a.json` and the coverage manifest. Fingerprint added to this page, with the note that this page shares the release's GitHub account and is not a second channel |
-| 2026-10-13 | Integrity, signature, SBOM, transparency log, expected measurements, re-run against `v2.1.0-rc14`, and the page re-keyed to that tag | All five `published`, verdicts unchanged. Twenty-eight artefacts against twenty-three in `v2.1.0-rc13`, the new ones being the L3 evidence archive with its procedure and script, a bootloader CVE report and a layer set check. The reference models the new bootloader path and is recomputed with fewer inputs; the recomputation is byte-identical to the published one. `latest` still redirects to the release list, observed against a fifth tag |
-| 2026-10-13 | L3 reference set, against `v2.1.0-rc14` | `published`, verdict unchanged. `verify-l3-rc14.sh` run from the release files: 91 checks passed, none failed, 12 not established. Nineteen quotes, all matching slot B. The evidence is now inside `SHA256SUMS` and its own list is signed under the release root. Infineon's server was unreachable from our network, so the archive copies of its CA certificates were used, pinned by fingerprint |
-| 2026-10-13 | In-browser L3 check, against `v2.1.0-rc14` | First quote of the archive accepted under the pinned release root; the reported attestation key name equals `ak_name` in the signed record. The other quotes were not run through the page |
-| 2026-10-13 | Release root | Fingerprint re-read from the `v2.1.0-rc14` release assets, unchanged |
-| 2026-12-04 | Integrity, signature, SBOM, transparency log, expected measurements, re-run against `v2.1.0-rc15`, and the page re-keyed to that tag | All five `published`, verdicts unchanged. Twenty-eight artefacts, as in `v2.1.0-rc14`: four renamed with the tag, and `verify-l3-rc14.sh` replaced by the tag-independent `verify-l3.sh`. The reference recomputed from the downloaded inputs is byte-identical to the published one. The `latest` redirect could not be requested from our network and was not re-observed |
-| 2026-12-04 | L3 reference set, against `v2.1.0-rc15` | `published`, verdict unchanged. `verify-l3.sh --tag v2.1.0-rc15` run from the release files: 170 checks passed, none failed, 11 not established. Forty-four quotes from two cold starts, all matching slot A; with `v2.1.0-rc14` the observed slot was B. A tampered record was rejected. Infineon's CA certificates were downloaded from Infineon this time. The script's default tag is `v2.1.0-rc14`, so the tag has to be given |
-| 2026-12-04 | Release root | Fingerprint re-read from the `v2.1.0-rc15` release assets, unchanged. The in-browser L3 check was not run against this release |
+| Revision | Observed | What was checked | Result |
+| --- | --- | --- | --- |
+| not recorded | 2026-09-11 | Expected measurements | `not yet`, boot chain not closed on this platform |
+| `v2.1.0-rc7` | 2026-09-13 | Integrity, signature, SBOM, transparency log, against `v2.1.0-rc7` | All four `published`. Two defects recorded: no release is marked latest, and the certificate is published base64-encoded rather than as PEM |
+| source tree, no tag | 2026-09-14 | Both defects, in the publisher's tree | Both addressed in source. The certificate is normalised to PEM from the next tag onwards; the empty `latest` is declared in the publisher's README instead of being undocumented |
+| `v2.1.0-rc10` | 2026-09-14 | Integrity, signature, SBOM, transparency log, re-run against `v2.1.0-rc10`, and the page re-keyed to that tag | All four `published`, verdicts unchanged. The certificate defect is confirmed gone: the asset is served as PEM and the decode step is dropped from the commands. The signature asset is still base64, so the two now need different handling and the commands say so. `latest` still redirects to the release list, observed against a second tag. Thirteen artefacts against eleven in `v2.1.0-rc7`, the new ones being an OTA bundle and a verity reference |
+| `v2.1.0-rc10` | 2026-09-14 | Expected measurements, against the release only | `not yet` holds. The publisher now issues a verity root hash for the artefact, which is not a boot measurement for the platform. The hardware state behind the 2026-09-11 verdict was not re-examined |
+| `v2.1.0-rc11` | 2026-09-22 | Integrity, signature, SBOM, transparency log, re-run against `v2.1.0-rc11`, and the page re-keyed to that tag | All four `published`, verdicts unchanged. Twenty artefacts against thirteen in `v2.1.0-rc10`. `latest` still redirects to the release list, observed against a third tag |
+| `v2.1.0-rc11` | 2026-09-22 | Expected measurements, against the release only | `published`. The release carries `pcr-reference-rock5a.json` with the five inputs and the program that derive it; recomputed from the downloaded files, byte-identical to the published reference |
+| `v2.1.0-rc11` | 2026-09-22 | L3 reference set | `not yet`. The reference set is published and signed, but no device produces a signed attestation envelope to check against it |
+| `v2.1.0-rc13` | 2026-09-28 | Integrity, signature, SBOM, transparency log, expected measurements, re-run against `v2.1.0-rc13`, and the page re-keyed to that tag | All five `published`, verdicts unchanged. Twenty-three artefacts against twenty in `v2.1.0-rc11`, the new ones being the signed reference integrity manifest with its signature and a release identification file. The reference recomputed from the downloaded inputs is byte-identical to the published one. `latest` still redirects to the release list, observed against a fourth tag |
+| `v2.1.0-rc13` | 2026-09-28 | L3 reference set, against `v2.1.0-rc13` | `published`. The publisher's procedure `VERIFY-L3-rc13.md` run in a clean directory from the release assets and `l3-evidence-rc13.tar.gz`: every check passed, a tampered record was rejected. Infineon's server was unreachable from our network, so the archive copies of its CA certificates were used, pinned by fingerprint. The in-browser check was not run |
+| `v2.1.0-rc13` | 2026-09-28 | In-browser L3 check, against `v2.1.0-rc13` | The check was rebuilt against the publisher's crate at `8893034` and now reads envelope v2 (quote, attestation key public area); envelope v1 is refused. Both quotes in `l3-evidence-rc13.tar.gz` accepted under the pinned release root; the reported attestation key name equals `ak_name` in the signed record. Verdict unchanged |
+| not recorded | 2026-09-29 | Release root | Not listed in `SHA256SUMS`; bound inside the signed set through `rim-rock5a.json` and the coverage manifest. Fingerprint added to this page, with the note that this page shares the release's GitHub account and is not a second channel |
+| `v2.1.0-rc14` | 2026-10-13 | Integrity, signature, SBOM, transparency log, expected measurements, re-run against `v2.1.0-rc14`, and the page re-keyed to that tag | All five `published`, verdicts unchanged. Twenty-eight artefacts against twenty-three in `v2.1.0-rc13`, the new ones being the L3 evidence archive with its procedure and script, a bootloader CVE report and a layer set check. The reference models the new bootloader path and is recomputed with fewer inputs; the recomputation is byte-identical to the published one. `latest` still redirects to the release list, observed against a fifth tag |
+| `v2.1.0-rc14` | 2026-10-13 | L3 reference set, against `v2.1.0-rc14` | `published`, verdict unchanged. `verify-l3-rc14.sh` run from the release files: 91 checks passed, none failed, 12 not established. Nineteen quotes, all matching slot B. The evidence is now inside `SHA256SUMS` and its own list is signed under the release root. Infineon's server was unreachable from our network, so the archive copies of its CA certificates were used, pinned by fingerprint |
+| `v2.1.0-rc14` | 2026-10-13 | In-browser L3 check, against `v2.1.0-rc14` | First quote of the archive accepted under the pinned release root; the reported attestation key name equals `ak_name` in the signed record. The other quotes were not run through the page |
+| `v2.1.0-rc14` | 2026-10-13 | Release root | Fingerprint re-read from the `v2.1.0-rc14` release assets, unchanged |
+| `v2.1.0-rc15` | 2026-12-04 | Integrity, signature, SBOM, transparency log, expected measurements, re-run against `v2.1.0-rc15`, and the page re-keyed to that tag | All five `published`, verdicts unchanged. Twenty-eight artefacts, as in `v2.1.0-rc14`: four renamed with the tag, and `verify-l3-rc14.sh` replaced by the tag-independent `verify-l3.sh`. The reference recomputed from the downloaded inputs is byte-identical to the published one. The `latest` redirect could not be requested from our network and was not re-observed |
+| `v2.1.0-rc15` | 2026-12-04 | L3 reference set, against `v2.1.0-rc15` | `published`, verdict unchanged. `verify-l3.sh --tag v2.1.0-rc15` run from the release files: 170 checks passed, none failed, 11 not established. Forty-four quotes from two cold starts, all matching slot A; with `v2.1.0-rc14` the observed slot was B. A tampered record was rejected. Infineon's CA certificates were downloaded from Infineon this time. The script's default tag is `v2.1.0-rc14`, so the tag has to be given |
+| `v2.1.0-rc15` | 2026-12-04 | Release root | Fingerprint re-read from the `v2.1.0-rc15` release assets, unchanged. The in-browser L3 check was not run against this release |

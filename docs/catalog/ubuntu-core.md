@@ -34,7 +34,7 @@ for all three platforms, in both disk-image and virtual-machine forms.
 curl -s https://cdimage.ubuntu.com/ubuntu-core/26/stable/current/SHA256SUMS
 ```
 
-Our output, 2026-09-13, eight lines:
+Our output against `26/stable/current` (a moving pointer), observed 2026-09-13, eight lines:
 
 ```
 be0e82c272fe12609e5db7d18f5e93cba76c5b725529b243c71833180b0c6780 *ubuntu-core-26-amd64.img.xz
@@ -60,7 +60,7 @@ curl -s $U/SHA256SUMS.gpg -o SHA256SUMS.gpg
 gpg --verify SHA256SUMS.gpg SHA256SUMS
 ```
 
-Our output, 2026-09-13, before importing anything: the signature was made on
+Our output against `26/stable/current` (a moving pointer), observed 2026-09-13, before importing anything: the signature was made on
 2026-05-07 10:40:24 UTC with RSA key
 `843938DF228D22F7B3742BC0D94AA3F0EFE21092`, and cannot be checked without that
 key. Fetching the key and repeating gives:
@@ -86,7 +86,7 @@ statement naming the brand, the model, the architecture and the pinned snaps.
 curl -s https://cdimage.ubuntu.com/ubuntu-core/26/stable/current/ubuntu-core-26-arm64.model-assertion | head -9
 ```
 
-Our output, 2026-09-13: `type: model`, `authority-id: canonical`,
+Our output against `26/stable/current` (a moving pointer), observed 2026-09-13: `type: model`, `authority-id: canonical`,
 `brand-id: canonical`, `model: ubuntu-core-26-arm64`, `grade: signed`.
 
 ## SBOM
@@ -99,7 +99,7 @@ names and revisions:
 curl -s https://cdimage.ubuntu.com/ubuntu-core/26/stable/current/ubuntu-core-26-arm64.manifest
 ```
 
-Our output, 2026-09-13:
+Our output against `26/stable/current` (a moving pointer), observed 2026-09-13:
 
 ```
 console-conf 90
@@ -138,6 +138,6 @@ Source: <https://documentation.ubuntu.com/core/explanation/full-disk-encryption/
 
 ## Check history
 
-| Date | What was checked | Result |
-| --- | --- | --- |
-| 2026-09-13 | Integrity, signature, SBOM, expected measurements, against series `26` stable `current` | First pass. Detached OpenPGP signature over the checksum file verifies; no standard-format SBOM; no expected measurements found |
+| Revision | Observed | What was checked | Result |
+| --- | --- | --- | --- |
+| `26` stable `current` | 2026-09-13 | Integrity, signature, SBOM, expected measurements, against series `26` stable `current` | First pass. Detached OpenPGP signature over the checksum file verifies; no standard-format SBOM; no expected measurements found |

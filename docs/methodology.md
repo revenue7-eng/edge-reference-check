@@ -127,8 +127,9 @@ accepts them.
 1. No backend, no storage, no accounts, no history. Everything runs in
    the browser and is gone when the tab closes. Anything that requires
    state between checks is out of scope by definition.
-2. Every catalog claim has a source URL and the date it was established.
-   Absence of a reference is recorded as "not found at `<URL>` on `<date>`",
+2. Every catalog claim has a source URL, the revision it concerns (a release
+   tag, a build, a resolved stream) and the date it was observed. Absence of a
+   reference is recorded as "not found at `<URL>` for `<revision>` on `<date>`",
    not as "does not publish". A claim nobody has checked yet is recorded as
    "not examined", which is a statement about this project rather than about
    the publisher, and is never written as absence.
@@ -178,8 +179,8 @@ trust it as an intermediary, which is the opposite of what it is for.
 ## What each system page records
 
 A system page is organised around the release-verification procedure rather
-than around the vendor. Six sections, each with a verdict, a source URL and the
-date the verdict was established:
+than around the vendor. Six sections, each with a verdict, a source URL, the
+revision it concerns and the date it was observed:
 
 1. **Integrity.** Does the publisher assert which bytes were released.
 2. **Signature.** Is that assertion signed, and over what.
@@ -197,7 +198,8 @@ the need to trust the build.
 
 A verdict a reader has to take on trust is worth little on a page whose whole
 subject is not taking things on trust. So each verdict carries the command that
-produces it and the output we got, with the date.
+produces it and the output we got, with the revision it ran against and the
+date.
 
 Three rules keep those blocks honest.
 
@@ -232,20 +234,27 @@ When a re-check overturns a verdict this way, the history row says what was
 looked for and what was actually there. The reader learns two things: what the
 publisher does, and how carefully this catalog looks.
 
-## Dates, re-checks, and the history of a verdict
+## Revisions, dates, and the history of a verdict
 
-A verdict is true as of its date and not after it. Publishers move URLs, add
-signatures, drop formats and change flows, so a catalog that states verdicts
-without dates states things it cannot support.
+A verdict is about one revision of what the publisher released: a release tag,
+a build, or a stream pointer as it resolved at the time. The revision is what
+identifies the verdict, and every output block on a system page names it, so a
+reader can run the same command against the same input. A date is recorded
+beside it, because some inputs have no revision of their own (a log entry, a
+server's answer, a redirect, a live web page), and the date says when those
+were observed. Where the publisher offers only a moving pointer or a live
+page, the output block says so: such a verdict cannot be repeated against the
+same input later, and the reader should know that before trying.
 
-Dates are therefore recorded per section, not per system. A signature can be
+Revisions and dates are recorded per section, not per system. A signature can be
 re-examined without touching the SBOM, and when that happens only that section
 moves. One date for a whole system would be wrong from the second check
 onward, which is why the catalog table carries no date column at all and
 points at the pages instead.
 
-Every system page ends with a check history: one row per pass, with the date,
-the sections examined, and what came out. Two rules hold it together:
+Every system page ends with a check history: one row per pass, with the
+revision checked, the date it was observed, the sections examined, and what
+came out. Two rules hold it together:
 
 1. A re-check that changes a verdict adds a history row. The previous verdict
    and the date it held are never deleted, because a reader needs to see that

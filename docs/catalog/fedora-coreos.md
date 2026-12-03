@@ -33,7 +33,7 @@ curl -s https://builds.coreos.fedoraproject.org/streams/stable.json \
   | python3 -c 'import sys,json; d=json.load(sys.stdin); a=d["architectures"]["x86_64"]["artifacts"]["metal"]; print("release:", a["release"]); [print(f, k, "sig" if v.get("signature") else "-", "sha256" if v.get("sha256") else "-") for f,i in a["formats"].items() for k,v in i.items()]'
 ```
 
-Our output, 2026-09-13:
+Our output against build `44.20260817.3.2`, observed 2026-09-13:
 
 ```
 release: 44.20260817.3.2
@@ -59,7 +59,7 @@ file, not just a field in the metadata.
 curl -sI https://builds.coreos.fedoraproject.org/prod/streams/stable/builds/44.20260817.3.2/x86_64/fedora-coreos-44.20260817.3.2-metal.x86_64.raw.xz.sig | head -1
 ```
 
-Our output, 2026-09-13: HTTP 200, 566 bytes.
+Our output against build `44.20260817.3.2`, observed 2026-09-13: HTTP 200, 566 bytes.
 
 ## SBOM
 
@@ -72,7 +72,7 @@ B=https://builds.coreos.fedoraproject.org/prod/streams/stable/builds/44.20260817
 curl -s $B/meta.json | python3 -c 'import sys,json; d=json.load(sys.stdin); print(sorted(d["images"])); print(sorted(next(iter(d["images"].values()))))'
 ```
 
-Our output, 2026-09-13: 28 image entries, and each one carries exactly four
+Our output against build `44.20260817.3.2`, observed 2026-09-13: 28 image entries, and each one carries exactly four
 fields, `path`, `sha256`, `size` and `skip-compression`. No SBOM key appears
 anywhere in the build metadata.
 
@@ -101,7 +101,7 @@ Source: <https://github.com/coreos/fedora-coreos-docs/blob/main/modules/ROOT/pag
 
 ## Check history
 
-| Date | What was checked | Result |
-| --- | --- | --- |
-| 2026-09-11 | Integrity, signature, expected measurements | First pass. Per-artefact signatures, no image-level measurements |
-| 2026-09-13 | Integrity, signature, SBOM, against release `44.20260817.3.2` | Integrity and signature confirmed unchanged, detached signature fetched, 566 bytes. SBOM moved from `not examined` to `not found` after the build metadata and the publisher's GitHub organisation were examined |
+| Revision | Observed | What was checked | Result |
+| --- | --- | --- | --- |
+| not recorded | 2026-09-11 | Integrity, signature, expected measurements | First pass. Per-artefact signatures, no image-level measurements |
+| `44.20260817.3.2` | 2026-09-13 | Integrity, signature, SBOM, against release `44.20260817.3.2` | Integrity and signature confirmed unchanged, detached signature fetched, 566 bytes. SBOM moved from `not examined` to `not found` after the build metadata and the publisher's GitHub organisation were examined |

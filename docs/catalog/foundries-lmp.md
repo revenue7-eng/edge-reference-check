@@ -38,7 +38,7 @@ done
 curl -s -o /dev/null -w '%{http_code}\n' -L https://github.com/foundriesio/lmp-manifest/releases/download/70/lmp-gateway-image-raspberrypi3-64.wic.gz
 ```
 
-Our output, 2026-09-13: zero downloadable assets in all six releases examined,
+Our output against `lmp-manifest` tags 70 to 97, observed 2026-09-13: zero downloadable assets in all six releases examined,
 and the documented image URL returns 404. The releases carry the automatic
 source archives and a `manifest.json`, nothing else.
 
@@ -84,7 +84,7 @@ curl -s -o /dev/null -w 'ci.foundries.io  %{http_code}\n'  https://ci.foundries.
 curl -s -o /dev/null -w 'api.foundries.io %{http_code}\n'  https://api.foundries.io/ota/factories/lmp/
 ```
 
-Our output, 2026-09-13: `403` and `401`.
+Our output, from a live source with no revision, observed 2026-09-13: `403` and `401`.
 
 This page does not claim that a Factory customer gets nothing. It claims that a
 person outside a Factory can check nothing, which is what the catalog measures.
@@ -98,6 +98,6 @@ published artefact to compare a rebuild against.
 
 ## Check history
 
-| Date | What was checked | Result |
-| --- | --- | --- |
-| 2026-09-13 | Release assets of `lmp-manifest` tags 70 to 97, the image URLs cited in the documentation, and anonymous access to the publisher's API and CI | First pass. No public artefact found; documented image URLs return 404; API and CI refuse anonymous access |
+| Revision | Observed | What was checked | Result |
+| --- | --- | --- | --- |
+| `lmp-manifest` tags 70 to 97 | 2026-09-13 | Release assets of `lmp-manifest` tags 70 to 97, the image URLs cited in the documentation, and anonymous access to the publisher's API and CI | First pass. No public artefact found; documented image URLs return 404; API and CI refuse anonymous access |

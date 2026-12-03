@@ -36,7 +36,7 @@ curl -sL $D/ | grep -oE 'href="[^"]+"' | sed 's|href="||;s|"||' | grep -c 'sha25
 curl -sL $D/torizon-minimal-sl1680.ota-ext4.sha256
 ```
 
-Our output, 2026-09-13: 101 `.sha256` files, one per artefact, each containing
+Our output against `7.6.2+build.2` on SL1680, observed 2026-09-13: 101 `.sha256` files, one per artefact, each containing
 the digest of the file next to it.
 
 No account, no registration and no agreement is needed to read any of this.
@@ -55,7 +55,7 @@ D=https://artifacts.toradex.com/artifactory/common-torizon-syn-oe-prod-frankfurt
 curl -sL $D/ | grep -oE 'href="[^"]+"' | sed 's|href="||;s|"||' | grep -E '\.(sig|asc|pem|bundle)$'
 ```
 
-Our output, 2026-09-13: nothing.
+Our output against `7.6.2+build.2` on SL1680, observed 2026-09-13: nothing.
 
 The consequence is worth stating plainly, because a reader who sees a wall of
 `.sha256` files may take them for a chain of trust. A digest served from the
@@ -75,7 +75,7 @@ D=https://artifacts.toradex.com/artifactory/common-torizon-syn-oe-prod-frankfurt
 curl -sL $D/ | grep -oE 'href="[^"]+"' | sed 's|href="||;s|"||' | grep 'spdx' | grep -v -E '\.(md5|sha1|sha256)$'
 ```
 
-Our output, 2026-09-13, includes `torizon-minimal-sl1680-7.6.2+build.2.spdx.tar.zst`
+Our output against `7.6.2+build.2` on SL1680, observed 2026-09-13, includes `torizon-minimal-sl1680-7.6.2+build.2.spdx.tar.zst`
 alongside SPDX documents for the initramfs images, plus per-image `.manifest`,
 `.cve` and `.testdata.json` files.
 
@@ -107,6 +107,6 @@ Source: <https://developer.toradex.com/torizon/os-customization/use-cases/signin
 
 ## Check history
 
-| Date | What was checked | Result |
-| --- | --- | --- |
-| 2026-09-13 | Integrity, signature, SBOM, expected measurements, against `7.6.2+build.2` on SL1680 | First pass. Per-artefact digests and SPDX published openly; no signature of any kind found |
+| Revision | Observed | What was checked | Result |
+| --- | --- | --- | --- |
+| `7.6.2+build.2` on SL1680 | 2026-09-13 | Integrity, signature, SBOM, expected measurements, against `7.6.2+build.2` on SL1680 | First pass. Per-artefact digests and SPDX published openly; no signature of any kind found |
