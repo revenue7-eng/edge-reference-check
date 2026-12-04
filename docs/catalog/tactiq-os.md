@@ -350,8 +350,37 @@ It was run on 2026-10-13 against the first quote of the archive,
 `dc7051b201f970dbf438f9561975bb8801eb394170294417b05c4449e1283438`, and the
 attestation key name it reports equals `ak_name` in the signed record. The other
 eighteen quotes were not run through the page. The page does not verify the
-registration record itself; the procedure above does. The in-browser check was
-not run against `v2.1.0-rc15`.
+registration record itself; the procedure above does.
+
+Against `v2.1.0-rc15` the page itself was not opened. Its level 3 code (the
+same `erc_level3.wasm` and `rim-sig.js` the page loads) was run in Node on every
+quote of the archive, by `scripts/page-l3.mjs`, with an empty evidence bundle as
+the page uses when none is loaded:
+
+```sh
+B=https://github.com/revenue7-eng/tactiq-os/releases/download/v2.1.0-rc15
+mkdir rel && cd rel
+for f in SHA256SUMS rim-rock5a.json rim-rock5a.json.p7s l3-evidence-rc15.tar.gz; do curl -sL $B/$f -o $f; done
+curl -sL $B/release-root-r2.pem -o release-root-r2.pem
+sha256sum -c --quiet --ignore-missing SHA256SUMS; echo exit=$?
+tar -xzf l3-evidence-rc15.tar.gz
+cd ..
+node scripts/page-l3.mjs . rel rel/l3-evidence-rc15
+```
+
+Our output against `v2.1.0-rc15`, observed 2026-12-04: all forty-four quotes
+accepted, and the attestation key name the code reports equals `ak_name` in the
+signed registration record.
+
+```
+exit=0
+reference set signature: OK, root public key SHA-256 8ecf5465b921e80e29c91401e6dbc3c60023347ee41bcaac85c8897066c8c27b
+result codes over all quotes: {"0":44} (0 = accepted)
+attestation key name: 000b35c0941662473b6dc78ce636d83dfcaf1bbdfa68bb69121dd9b3c0b414df0a0a
+```
+
+This shows what the page's code does with these files. It does not show how a
+particular browser runs it.
 
 Source: <https://github.com/revenue7-eng/tactiq-os/releases/tag/v2.1.0-rc15>
 
@@ -424,4 +453,5 @@ six that no publisher in this catalog has closed.
 | `v2.1.0-rc14` | 2026-10-13 | Release root | Fingerprint re-read from the `v2.1.0-rc14` release assets, unchanged |
 | `v2.1.0-rc15` | 2026-12-04 | Integrity, signature, SBOM, transparency log, expected measurements, re-run against `v2.1.0-rc15`, and the page re-keyed to that tag | All five `published`, verdicts unchanged. Twenty-eight artefacts, as in `v2.1.0-rc14`: four renamed with the tag, and `verify-l3-rc14.sh` replaced by the tag-independent `verify-l3.sh`. The reference recomputed from the downloaded inputs is byte-identical to the published one. The `latest` redirect could not be requested from our network and was not re-observed |
 | `v2.1.0-rc15` | 2026-12-04 | L3 reference set, against `v2.1.0-rc15` | `published`, verdict unchanged. `verify-l3.sh --tag v2.1.0-rc15` run from the release files: 170 checks passed, none failed, 11 not established. Forty-four quotes from two cold starts, all matching slot A; with `v2.1.0-rc14` the observed slot was B. A tampered record was rejected. Infineon's CA certificates were downloaded from Infineon this time. The script's default tag is `v2.1.0-rc14`, so the tag has to be given |
-| `v2.1.0-rc15` | 2026-12-04 | Release root | Fingerprint re-read from the `v2.1.0-rc15` release assets, unchanged. The in-browser L3 check was not run against this release |
+| `v2.1.0-rc15` | 2026-12-04 | Release root | Fingerprint re-read from the `v2.1.0-rc15` release assets, unchanged |
+| `v2.1.0-rc15` | 2026-12-04 | Level 3 code of the page, against `v2.1.0-rc15` | Run in Node by `scripts/page-l3.mjs` on all forty-four quotes: all accepted under the pinned release root; the reported attestation key name equals `ak_name` in the signed record. The page was not opened in a browser |
