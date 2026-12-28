@@ -457,6 +457,12 @@ What exists so far, stated by the publisher and not checked by a third party:
   [`INDEPENDENT_VERIFICATION.md`](https://github.com/revenue7-eng/tactiq-os/blob/main/INDEPENDENT_VERIFICATION.md).
   It names six artefacts with their SHA-256 and the boot measurement reference a
   rebuild has to reproduce.
+- A short form for three of the six, the boot loader and the kernel:
+  [`rebuild-boot.sh`](https://github.com/revenue7-eng/tactiq-os/blob/main/scripts/rebuild-boot.sh),
+  section 5.7 of the same document. It needs Ubuntu 24.04 on x86-64 and no board,
+  prints `match` or `DIFFERS` for each file, and leaves a report to send. The
+  publisher gives one run of its own: all three matched, under five hours and
+  35 GB of disk on a machine with 4 threads and 11 GB of memory.
 - The publisher's own passes: the same six artefacts, byte for byte, on three
   hosts
   ([record](https://github.com/revenue7-eng/tactiq-os/blob/main/measurements/independent-verification-20261212.md)).
@@ -468,7 +474,13 @@ The publisher rebuilding its own image does not close this item, on this page as
 on any other. The verdict changes when a party other than the publisher reports
 a rebuild with the sums it got. Reports go to the
 [publisher's issue tracker](https://github.com/revenue7-eng/tactiq-os/issues)
-and are listed here with their result, whether it matched or not. None so far.
+and are listed here with their result, whether it matched or not. The publisher
+[asked for them in public](https://www.linkedin.com/pulse/fifteen-bytes-andrey-lazarev-yjc6c/)
+on 2026-12-28.
+
+| Who | Host | What was rebuilt | Result | Report |
+|---|---|---|---|---|
+| None so far | | | | |
 
 ## Check history
 
@@ -500,3 +512,4 @@ and are listed here with their result, whether it matched or not. None so far.
 | `v2.1.0-rc16` | 2026-12-28 | Release root | Fingerprint re-read from the `v2.1.0-rc16` release assets, unchanged |
 | source tree, no tag | 2026-12-28 | Independent rebuild | `not examined`, unchanged. The page now says what the publisher offers for a rebuild and what would change the verdict |
 | `v2.1.0-rc16` | 2026-12-28 | L3 reference set and in-browser check: a quote that leaves out the PCRs the reference set names as logged | `published`, verdict unchanged. The released script accepts such a quote, and so did the in-browser check. Reported by Capt Anil Sharma. The in-browser check now refuses it; all one hundred quotes of `v2.1.0-rc16` are still accepted |
+| source tree, no tag | 2026-12-28 | Independent rebuild: a short form and a table for reports | `not examined`, unchanged. The publisher added a script for the boot loader and the kernel and asked readers for rebuilds. No report from outside yet |
