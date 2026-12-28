@@ -3,11 +3,22 @@
 version = 4
 
 [[package]]
+name = "attest-anchor"
+version = "0.1.0"
+source = "git+https://github.com/revenue7-eng/tactiq-attest?rev=5ab2cbf72e3130fa4e22171a7b286d940e994362#5ab2cbf72e3130fa4e22171a7b286d940e994362"
+dependencies = [
+ "attest-stop",
+ "sha2",
+]
+
+[[package]]
 name = "attest-appraise"
 version = "0.1.0"
-source = "git+https://github.com/revenue7-eng/tactiq-attest?rev=88930346c7f9f4120a636dc73739a66198fd81ab#88930346c7f9f4120a636dc73739a66198fd81ab"
+source = "git+https://github.com/revenue7-eng/tactiq-attest?rev=5ab2cbf72e3130fa4e22171a7b286d940e994362#5ab2cbf72e3130fa4e22171a7b286d940e994362"
 dependencies = [
+ "attest-anchor",
  "attest-envelope",
+ "attest-stop",
  "p256",
  "serde_json",
  "sha2",
@@ -16,9 +27,17 @@ dependencies = [
 [[package]]
 name = "attest-envelope"
 version = "0.2.0"
-source = "git+https://github.com/revenue7-eng/tactiq-attest?rev=88930346c7f9f4120a636dc73739a66198fd81ab#88930346c7f9f4120a636dc73739a66198fd81ab"
+source = "git+https://github.com/revenue7-eng/tactiq-attest?rev=5ab2cbf72e3130fa4e22171a7b286d940e994362#5ab2cbf72e3130fa4e22171a7b286d940e994362"
 dependencies = [
  "hex",
+ "sha2",
+]
+
+[[package]]
+name = "attest-stop"
+version = "0.1.0"
+source = "git+https://github.com/revenue7-eng/tactiq-attest?rev=5ab2cbf72e3130fa4e22171a7b286d940e994362#5ab2cbf72e3130fa4e22171a7b286d940e994362"
+dependencies = [
  "sha2",
 ]
 
@@ -138,6 +157,9 @@ name = "erc-level3"
 version = "0.1.0"
 dependencies = [
  "attest-appraise",
+ "serde_json",
+ "sha1",
+ "sha2",
 ]
 
 [[package]]
@@ -313,6 +335,17 @@ dependencies = [
  "serde",
  "serde_core",
  "zmij",
+]
+
+[[package]]
+name = "sha1"
+version = "0.10.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a978451301f4db1d02937a4ab3ccce137717b81826e79b7d49ffe3244a13c3b8"
+dependencies = [
+ "cfg-if",
+ "cpufeatures",
+ "digest",
 ]
 
 [[package]]

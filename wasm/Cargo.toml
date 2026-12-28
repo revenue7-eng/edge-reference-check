@@ -14,7 +14,12 @@ path = "src/lib.rs"
 # the whole point: a reader rebuilds from this revision and compares bytes with
 # docs/assets/l3/erc_level3.wasm (see build.sh). Moving it is a reviewed change.
 [dependencies]
-attest-appraise = { git = "https://github.com/revenue7-eng/tactiq-attest", rev = "88930346c7f9f4120a636dc73739a66198fd81ab" }
+attest-appraise = { git = "https://github.com/revenue7-eng/tactiq-attest", rev = "5ab2cbf72e3130fa4e22171a7b286d940e994362" }
+# Reading the PCR section of a reference set and replaying an IMA list (src/ima.rs);
+# the versions are those attest-appraise resolves to.
+serde_json = "1"
+sha1 = { version = "0.10", default-features = false }
+sha2 = "0.10"
 
 [profile.release]
 opt-level = "s"

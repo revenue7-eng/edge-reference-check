@@ -128,5 +128,37 @@ expect('key is a SubjectPublicKeyInfo, not a TPM2B_PUBLIC', check(slotA, ...q(sl
 expect('no AK name after a refused key', name(), '');
 expect('reference set not tactiq-rim/1', check(slotA, ...q(slotA), none, akPub.tpm2b, Buffer.from('{}')), 102);
 
+// ---- a quote over PCR 0, 1 and 10, 11, which the reference set names as logged ----
+const rimLog = Buffer.from(JSON.stringify({ format: 'tactiq-rim/1', pcr: { bank: 'sha256', selection: [0, 1],
+  values: { 0: [p0], 1: { A: p1a, B: p1b } }, log: { pcrs: [10, 11] } } }));
+const le = (n) => { const x = Buffer.alloc(4); x.writeUInt32LE(n); return x; };
+const entry = (pcr, path) => {
+  const f = [Buffer.concat([Buffer.from('sha256:\0'), randomBytes(32)]), Buffer.from(path + '\0')];
+  const data = Buffer.concat(f.flatMap((x) => [le(x.length), x]));
+  const raw = Buffer.concat([le(pcr), createHash('sha1').update(data).digest(), le(6), Buffer.from('ima-ng'), le(data.length), data]);
+  return { pcr, raw, ext: sha(data) };
+};
+const es = [entry(10, 'boot_aggregate'), entry(10, '/usr/bin/a'), entry(11, '/data/x'), entry(10, '/usr/bin/later')];
+const pcrAfter = (n, pcr) => es.slice(0, n).filter((e) => e.pcr === pcr).reduce((v, e) => sha(v, e.ext), Buffer.alloc(32));
+const listOf = (a) => Buffer.concat(a.map((e) => e.raw));
+const SEL4 = b('000b030c00');
+const envLog = (p1, n) => { const m = env(sha(b(p0), b(p1), pcrAfter(n, 10), pcrAfter(n, 11))); SEL4.copy(m, 24); return m; };
+const checkLog = (m, ima, r = rimLog) => w.erc_check_v2_ima(...[m, ...q(m, undefined, SEL4.subarray(2)), none, akPub.tpm2b, r, ima].flatMap(put));
+const det = () => Buffer.from(new Uint8Array(w.memory.buffer, w.erc_detail_ptr(), w.erc_detail_len())).toString();
+const m3 = envLog(p1b, 3);
+expect('logged PCRs, list replays', checkLog(m3, listOf(es)), 0);
+expect('  and the slot and the entry are named', det().startsWith('slot B; PCR 10, 11 are the measurement list replayed through entry 3 of 4'), true);
+expect('logged PCRs, quoted before any entry', checkLog(envLog(p1a, 0), listOf(es)), 0);
+expect('logged PCRs, no list given', checkLog(m3, none), 10);
+expect('logged PCRs, list cut before the quote', checkLog(m3, listOf(es.slice(0, 2))), 5);
+expect('logged PCRs, two entries swapped', checkLog(m3, listOf([es[1], es[0], es[2], es[3]])), 5);
+const edited = listOf(es); edited[edited.length - 3] ^= 1;
+expect('logged PCRs, an entry edited', checkLog(m3, edited), 104);
+expect('logged PCRs, list cut inside an entry', checkLog(m3, listOf(es).subarray(0, 50)), 104);
+expect('logged PCRs, boot state not in the reference set', checkLog(envLog(h(), 3), listOf(es)), 5);
+expect('logged PCRs, a list that extends a fixed PCR', checkLog(m3, listOf([...es, entry(1, '/x')])), 104);
+expect('logged PCRs, not named by the reference set', checkLog(m3, listOf(es), Buffer.from(rimText)), 5);
+expect('a list, but the quote covers no logged PCR', w.erc_check_v2_ima(...[slotA, ...q(slotA), none, akPub.tpm2b, rim, listOf(es)].flatMap(put)), 5);
+
 console.log(failed ? `${failed} failed` : 'all passed');
 process.exit(failed ? 1 : 0);
