@@ -156,6 +156,19 @@ fn check_logged(auth: &Authenticated, rim: &str, ima: &[u8]) -> Option<u32> {
     let mask = &sel[2..];
     let quoted: Vec<u32> = (0..24).filter(|i| mask[(i / 8) as usize] >> (i % 8) & 1 == 1).collect();
     let extra: Vec<u32> = quoted.iter().copied().filter(|i| !known.contains(i)).collect();
+    let logged: Vec<u32> = pcr
+        .get("log")
+        .and_then(|l| l.get("pcrs"))
+        .and_then(Value::as_array)
+        .map(|a| a.iter().filter_map(Value::as_u64).map(|i| i as u32).collect())
+        .unwrap_or_default();
+    // A quote that leaves them out would match while showing nothing of what
+    // was measured after boot.
+    let left_out: Vec<u32> = logged.iter().copied().filter(|i| !quoted.contains(i)).collect();
+    if !left_out.is_empty() {
+        set_detail(&format!("the quote leaves out PCR {}, which the reference set names as extended after boot", list(&left_out)));
+        return Some(5);
+    }
     if extra.is_empty() || known.iter().any(|i| !quoted.contains(i)) {
         if !ima.is_empty() {
             set_detail("the quote covers no PCR that a measurement list could explain");
@@ -163,12 +176,6 @@ fn check_logged(auth: &Authenticated, rim: &str, ima: &[u8]) -> Option<u32> {
         }
         return None;
     }
-    let logged: Vec<u32> = pcr
-        .get("log")
-        .and_then(|l| l.get("pcrs"))
-        .and_then(Value::as_array)
-        .map(|a| a.iter().filter_map(Value::as_u64).map(|i| i as u32).collect())
-        .unwrap_or_default();
     if extra.iter().any(|i| !logged.contains(i)) {
         set_detail(&format!("the quote covers PCR {}, which the reference set neither gives a value for nor names as logged", list(&extra)));
         return Some(5);

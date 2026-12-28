@@ -158,6 +158,12 @@ expect('logged PCRs, list cut inside an entry', checkLog(m3, listOf(es).subarray
 expect('logged PCRs, boot state not in the reference set', checkLog(envLog(h(), 3), listOf(es)), 5);
 expect('logged PCRs, a list that extends a fixed PCR', checkLog(m3, listOf([...es, entry(1, '/x')])), 104);
 expect('logged PCRs, not named by the reference set', checkLog(m3, listOf(es), Buffer.from(rimText)), 5);
+expect('logged PCRs named, but the quote leaves them all out', check(slotA, ...q(slotA), none, akPub.tpm2b, rimLog), 5);
+expect('  and the detail names them', det().startsWith('the quote leaves out PCR 10, 11'), true);
+expect('  also when a list comes with it', w.erc_check_v2_ima(...[slotA, ...q(slotA), none, akPub.tpm2b, rimLog, listOf(es)].flatMap(put)), 5);
+const SEL3 = b('000b030400');
+const m10 = env(sha(b(p0), b(p1b), pcrAfter(3, 10))); SEL3.copy(m10, 24);
+expect('logged PCRs named, one of the two left out', w.erc_check_v2_ima(...[m10, ...q(m10, undefined, SEL3.subarray(2)), none, akPub.tpm2b, rimLog, listOf(es)].flatMap(put)), 5);
 expect('a list, but the quote covers no logged PCR', w.erc_check_v2_ima(...[slotA, ...q(slotA), none, akPub.tpm2b, rim, listOf(es)].flatMap(put)), 5);
 
 console.log(failed ? `${failed} failed` : 'all passed');

@@ -305,6 +305,17 @@ registered in its repository, so the quotes cannot have been made before that
 block. `verify-l3.sh` does not check the challenge; step 6b of
 `VERIFY-L3-rc16.md` does.
 
+The released `verify-l3.sh` accepts a quote over PCR 0 to 9 alone, although the
+reference set names PCR 10 to 12 as extended by the kernel. Such a quote would
+match while showing nothing of what was measured after boot. All one hundred
+quotes of this release cover PCR 0 to 12, so the result below stands. The
+publisher's
+[errata](https://github.com/revenue7-eng/tactiq-os/blob/main/docs/release-notes/v2.1.0-rc16-errata.md)
+records it and names the corrected script. The in-browser check here had the same
+gap, and also accepted a quote with only a part of those PCRs. It now refuses
+both. Found by Capt Anil Sharma, who runs an
+[independent implementation](https://ankr.in/tactiq-verification.html).
+
 Three things had changed with `v2.1.0-rc14` against `v2.1.0-rc13`. The archive, the procedure and the
 script are now listed in `SHA256SUMS`, so they sit inside the Sigstore-signed
 set. The archive also carries its own list of files, signed by a further leaf
@@ -488,3 +499,4 @@ and are listed here with their result, whether it matched or not. None so far.
 | `v2.1.0-rc16` | 2026-12-28 | In-browser L3 check, against `v2.1.0-rc16` | As it stood, the check refused all one hundred envelopes: it could not appraise a quote that covers PCRs without a reference value. Rebuilt against the publisher's crate at `5ab2cbf` with a replay of the measurement list; all one hundred accepted in Node, and one in Chrome. All forty-four quotes of `v2.1.0-rc15` still accepted |
 | `v2.1.0-rc16` | 2026-12-28 | Release root | Fingerprint re-read from the `v2.1.0-rc16` release assets, unchanged |
 | source tree, no tag | 2026-12-28 | Independent rebuild | `not examined`, unchanged. The page now says what the publisher offers for a rebuild and what would change the verdict |
+| `v2.1.0-rc16` | 2026-12-28 | L3 reference set and in-browser check: a quote that leaves out the PCRs the reference set names as logged | `published`, verdict unchanged. The released script accepts such a quote, and so did the in-browser check. Reported by Capt Anil Sharma. The in-browser check now refuses it; all one hundred quotes of `v2.1.0-rc16` are still accepted |
